@@ -1,0 +1,5 @@
+out/
+.tmp/
+*.tar.gz
+.env
+node_modules/
