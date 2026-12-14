@@ -6,7 +6,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildRadar, parseSnapshot, serializeDataScript, validateBoardGate } from './lib/model.ts';
+import { buildRadar, parseSnapshot, serializeSnapshotBundle, validateBoardGate } from './lib/model.ts';
 import { buildDossier } from './vendor/makefun-board.ts';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
@@ -68,7 +68,7 @@ const outDir = cliArg('output', process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
 const skipDossier = process.argv.includes('--skip-dossier');
 
 const snapshot = parseSnapshot(readFileSync(inputPath, 'utf8'));
-const { board, payload } = buildRadar(snapshot);
+const { board, payload, bootstrap } = buildRadar(snapshot);
 
 const gateErr = validateBoardGate(board, snapshot);
 if (gateErr !== null) {
@@ -104,7 +104,7 @@ writeFileSync(
     rows: board,
   })}\n`,
 );
-writeFileSync(join(outDir, 'data.js'), serializeDataScript(payload));
+writeFileSync(join(outDir, 'data.js'), serializeSnapshotBundle(snapshot, bootstrap));
 
 const dashFiles = copyFlatDir(join(ROOT, 'dashboard'), join(outDir, 'dashboard'));
 const dashSourceBytes = assertOfflineDashboard(join(outDir, 'dashboard'));
